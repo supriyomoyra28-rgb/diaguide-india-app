@@ -1,0 +1,31 @@
+{
+  "name": "ডায়াগাইড ইন্ডিয়া — ডায়াবেটিস ক্লিনিক্যাল সহায়ক",
+  "short_name": "ডায়াগাইড",
+  "description": "বাংলা-প্রথম মোবাইল-নেটিভ ডায়াবেটিস ক্লিনিক্যাল ডিসিশন সাপোর্ট ও AI মাস্টার বোর্ড অ্যাপ।",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f766e",
+  "lang": "bn-IN",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
