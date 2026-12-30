@@ -142,7 +142,7 @@
           <div class="min-w-0">
             <h1 class="text-[15px] sm:text-base font-bold tracking-tight text-slate-900 leading-tight whitespace-nowrap">
               ডায়াগাইড ইন্ডিয়া
-              <span id="header-mode-badge" class="inline-block ml-1 text-[11px] sm:text-xs font-semibold text-teal-700 bg-teal-50 border border-teal-200/80 px-1.5 py-0.5 rounded-md align-middle">(ওরাল থেরাপি)</span><span id="app-version-pill" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-teal-700 text-white tracking-tight">v8.6.2</span>
+              <span id="header-mode-badge" class="inline-block ml-1 text-[11px] sm:text-xs font-semibold text-teal-700 bg-teal-50 border border-teal-200/80 px-1.5 py-0.5 rounded-md align-middle">(ওরাল থেরাপি)</span><span id="app-version-pill" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-teal-700 text-white tracking-tight">v8.6.3</span>
             </h1>
             <p class="text-[11px] text-slate-500 truncate hidden md:block">RSSDI 2026 · ADA 2026/27 · KDIGO 2026 · ICMR · NICE NG28 · KD Tripathi</p>
           </div>
@@ -617,7 +617,7 @@
             <h2 class="text-base font-bold text-slate-900">ভারতীয় ডায়াবেটিস ওষুধের তালিকা (খাওয়ার ট্যাবলেট)</h2>
             <p class="text-xs text-slate-500">Tata 1mg (1mg.com) অনুসারে ৩০০+ ভারতীয় ব্র্যান্ড, জেনেরিক উপাদান, কম্বিনেশন (FDC) এবং কিডনি অনুযায়ী নিরাপদ ডোজ খুঁজুন।</p>
           </div>
-          <span id="brand-count-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 self-start sm:self-auto tabular-nums"></span>
+          <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto"><span id="brand-count-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 tabular-nums"></span><a href="https://supriyomoyra28-rgb.github.io/diabetes-derma-meds/" target="_blank" rel="noopener noreferrer" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm inline-flex items-center gap-1">💊 Diabetes &amp; Derma Meds (DDI) ↗</a></div>
         </div>
 
         <div class="flex flex-col sm:flex-row gap-3">
@@ -3348,7 +3348,7 @@
     // 4. pavi2410/kmp-app-updater + azzadpandit1122/AutoUpdateSdk -> Update State Machine
     // 5. junioralive/Indian-Medicine-Dataset -> Indian Price/Salt/Jan Aushadhi Index
     // =========================================================================
-    const DIAGUIDE_APP_VERSION = "8.6.2";
+    const DIAGUIDE_APP_VERSION = "8.6.3";
     const CLINICAL_JSONLOGIC_RULES = [
       { id: "JL-MET-EGFR30", severity: "CONTRAINDICATED", drug_class: "Metformin", title_bn: "eGFR <30 — Metformin নিষিদ্ধ (Lactic Acidosis)", rule: { and: [{ "!=": [{ var: "egfr" }, null] }, { "<": [{ var: "egfr" }, 30] }] } },
       { id: "JL-SGLT2-EGFR20", severity: "CONTRAINDICATED", drug_class: "SGLT2i", title_bn: "eGFR <20 — নতুন SGLT2i শুরু নিষিদ্ধ (KDIGO)", rule: { and: [{ "!=": [{ var: "egfr" }, null] }, { "<": [{ var: "egfr" }, 20] }] } },
@@ -4166,6 +4166,7 @@
                     <div class="flex items-center gap-1.5">
                       <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-900 tabular-nums">স্কোর ${escapeHtml(String(st.score_100))}/100</span>
                       <a href="${escapeHtml(st.one_mg_url || "#")}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">1mg দাম ↗</a>
+                      <a href="https://supriyomoyra28-rgb.github.io/diabetes-derma-meds/?q=${encodeURIComponent(st.generic || st.name || "")}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100">💊 Derma-Meds DDI ↗</a>
                     </div>
                   </div>
                   <div class="text-[11px] text-slate-800"><b>ডোজ ও টাইট্রেশন:</b> ${escapeHtml(st.titration_ladder || st.starting_dose || "")}</div>
