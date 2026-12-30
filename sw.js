@@ -1,4 +1,4 @@
-const CACHE_NAME = "diaguide-india-v8.6.1";
+const CACHE_NAME = "diaguide-india-v8.6.2";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
