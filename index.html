@@ -147,17 +147,11 @@
             <p class="text-[11px] text-slate-500 truncate hidden md:block">RSSDI 2026 · ADA 2026/27 · KDIGO 2026 · ICMR · NICE NG28 · KD Tripathi</p>
           </div>
         </div>
-        <div class="sm:hidden flex items-center gap-1.5 shrink-0">
-          <button id="btn-open-diabderma-meds" type="button" title="Diabetes & Dermatology Medicines (9,779 Rx)"
-            class="btn-press inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs shrink-0">
-            <span>💊 Meds</span>
-          </button>
-          <button id="btn-open-update-modal" type="button" title="গাইডলাইন আপডেট ও ভার্সন"
+        <button id="btn-open-update-modal" type="button" title="গাইডলাইন আপডেট ও ভার্সন"
           class="sm:hidden btn-press inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-teal-50 border border-teal-200 text-teal-800 text-xs font-semibold shrink-0">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
           <span>আপডেট</span>
         </button>
-        </div>
       </div>
 
       <!-- নেভিগেশন ট্যাব ও ডেস্কটপ আপডেট বাটন -->
@@ -176,10 +170,6 @@
             গাইডলাইন
           </button>
         </nav>
-        <button id="btn-open-diabderma-meds-desktop" type="button" title="Diabetes & Dermatology Medicines (9,779 Rx)"
-          class="hidden sm:inline-flex btn-press items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs shrink-0">
-          <span>💊 Meds DB (9,779)</span>
-        </button>
         <button id="btn-open-update-modal-desktop" type="button" title="গাইডলাইন আপডেট ও ভার্সন"
           class="hidden sm:inline-flex btn-press items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-teal-50 border border-teal-200 text-teal-800 text-xs font-semibold hover:bg-teal-100 shrink-0">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
@@ -3349,6 +3339,282 @@
     // =========================================================================
     // v8.5.0: Doctor Prescription Pad Generator (Prescription 1, 2, 3)
     // =========================================================================
+    
+    // =========================================================================
+    // v8.6.0: 6-REPO CLINICAL ENGINE SUITE
+    // 1. advantagefse/json-logic-kotlin  -> Pure JsonLogic.com Safety Engine
+    // 2. ohs-foundation/android-fhir     -> HL7 FHIR R4 Bundle Exporter (ABDM)
+    // 3. mikepenz/multiplatform-markdown-renderer -> GFM Table & Clinical Markdown
+    // 4. pavi2410/kmp-app-updater + azzadpandit1122/AutoUpdateSdk -> Update State Machine
+    // 5. junioralive/Indian-Medicine-Dataset -> Indian Price/Salt/Jan Aushadhi Index
+    // =========================================================================
+    const DIAGUIDE_APP_VERSION = "8.6.0";
+    const CLINICAL_JSONLOGIC_RULES = [
+      { id: "JL-MET-EGFR30", severity: "CONTRAINDICATED", drug_class: "Metformin", title_bn: "eGFR <30 — Metformin নিষিদ্ধ (Lactic Acidosis)", rule: { and: [{ "!=": [{ var: "egfr" }, null] }, { "<": [{ var: "egfr" }, 30] }] } },
+      { id: "JL-SGLT2-EGFR20", severity: "CONTRAINDICATED", drug_class: "SGLT2i", title_bn: "eGFR <20 — নতুন SGLT2i শুরু নিষিদ্ধ (KDIGO)", rule: { and: [{ "!=": [{ var: "egfr" }, null] }, { "<": [{ var: "egfr" }, 20] }] } },
+      { id: "JL-SGLT2-BMI185", severity: "CAUTION", drug_class: "SGLT2i", title_bn: "BMI <18.5 — SGLT2i এড়িয়ে চলুন (Euglycemic DKA ঝুঁকি)", rule: { and: [{ "!=": [{ var: "bmi" }, null] }, { "<": [{ var: "bmi" }, 18.5] }] } },
+      { id: "JL-PREG-ORAL", severity: "CONTRAINDICATED", drug_class: "Oral_NonInsulin", title_bn: "গর্ভাবস্থা / স্তন্যদান — ওরাল টেরাটোজেন (SGLT2i/TZD/Statin/ARB) নিষিদ্ধ", rule: { or: [{ "==": [{ var: "pregnancy" }, true] }, { "==": [{ var: "lactating" }, true] }] } },
+      { id: "JL-TZD-LFT3X", severity: "CONTRAINDICATED", drug_class: "Pioglitazone", title_bn: "LFT ≥3× বা HF — Pioglitazone নিষিদ্ধ", rule: { or: [{ "==": [{ var: "lft_3x" }, true] }, { "==": [{ var: "hf" }, true] }] } },
+      { id: "JL-T1DM-INSULIN", severity: "MANDATORY", drug_class: "Insulin", title_bn: "Type 1 DM / LADA — ইনসুলিন বাধ্যতামূলক", rule: { or: [{ "==": [{ var: "dm_type" }, "t1dm"] }, { "==": [{ var: "dm_type" }, "lada"] }] } },
+      { id: "JL-ELDERLY-SU", severity: "CAUTION", drug_class: "Sulfonylurea", title_bn: "বয়স ≥75 — SU এড়িয়ে DPP-4i অগ্রাধিকার (হাইপো ঝুঁকি)", rule: { and: [{ "!=": [{ var: "age" }, null] }, { ">=": [{ var: "age" }, 75] }] } }
+    ];
+
+    function evalJsonLogic(rule, data) {
+      if (rule === null || typeof rule !== "object" || Array.isArray(rule)) return rule;
+      const keys = Object.keys(rule);
+      if (keys.length !== 1) return rule;
+      const op = keys[0];
+      const vals = Array.isArray(rule[op]) ? rule[op] : [rule[op]];
+      const ctx = data || {};
+      if (op === "var") {
+        const path = evalJsonLogic(vals[0], ctx);
+        const def = vals.length > 1 ? evalJsonLogic(vals[1], ctx) : null;
+        if (path === null || path === undefined || path === "") return ctx;
+        const parts = String(path).split(".");
+        let cur = ctx;
+        for (const p of parts) {
+          if (cur !== null && cur !== undefined && Object.prototype.hasOwnProperty.call(cur, p)) cur = cur[p];
+          else return def;
+        }
+        return cur === undefined ? def : cur;
+      }
+      if (op === "and") { let r = true; for (const v of vals) { r = evalJsonLogic(v, ctx); if (!r) return r; } return r; }
+      if (op === "or") { let r = false; for (const v of vals) { r = evalJsonLogic(v, ctx); if (r) return r; } return r; }
+      if (op === "!") return !evalJsonLogic(vals[0], ctx);
+      if (op === "!!") return !!evalJsonLogic(vals[0], ctx);
+      if (op === "if") {
+        for (let i = 0; i < vals.length - 1; i += 2) {
+          if (evalJsonLogic(vals[i], ctx)) return evalJsonLogic(vals[i + 1], ctx);
+        }
+        return vals.length % 2 === 1 ? evalJsonLogic(vals[vals.length - 1], ctx) : null;
+      }
+      const ev = vals.map(v => evalJsonLogic(v, ctx));
+      if (op === "==" || op === "===") return ev[0] === ev[1];
+      if (op === "!=" || op === "!==") return ev[0] !== ev[1];
+      if (op === "<" || op === "<=" || op === ">" || op === ">=") {
+        if (ev.some(x => x === null || x === undefined || Number.isNaN(Number(x)))) return false;
+        const n = ev.map(Number);
+        if (op === "<") return n.every((x, i) => i === 0 || n[i - 1] < x);
+        if (op === "<=") return n.every((x, i) => i === 0 || n[i - 1] <= x);
+        if (op === ">") return n.every((x, i) => i === 0 || n[i - 1] > x);
+        if (op === ">=") return n.every((x, i) => i === 0 || n[i - 1] >= x);
+      }
+      if (op === "in") return Array.isArray(ev[1]) ? ev[1].includes(ev[0]) : (typeof ev[1] === "string" ? ev[1].includes(String(ev[0])) : false);
+      return null;
+    }
+
+    function runJsonLogicSafetyAudit(data, res) {
+      const bmiVal = (res && res.bmiInfo && typeof res.bmiInfo.value === "number") ? res.bmiInfo.value : null;
+      const ctx = {
+        age: (data && typeof data.age === "number") ? data.age : null,
+        egfr: (data && typeof data.egfr === "number") ? data.egfr : null,
+        bmi: bmiVal,
+        pregnancy: !!(data && data.pregnancy),
+        lactating: !!(data && data.lactating),
+        lft_3x: !!(data && (data.lft3x || data.hepaticSevere)),
+        hf: !!(data && data.hf),
+        dm_type: (data && data.dmType) ? data.dmType : "t2dm"
+      };
+      return CLINICAL_JSONLOGIC_RULES.filter(r => !!evalJsonLogic(r.rule, ctx));
+    }
+
+    // 2. HL7 FHIR R4 Bundle Builder (ohs-foundation/android-fhir + India ABDM)
+    function buildFhirR4Bundle(data, plan, res) {
+      const nowIso = new Date().toISOString();
+      const bmiVal = (res && res.bmiInfo && typeof res.bmiInfo.value === "number") ? Number(res.bmiInfo.value.toFixed(1)) : null;
+      const entries = [{
+        resource: {
+          resourceType: "Patient",
+          id: "pat-diaguide-1",
+          gender: data.sex === "female" ? "female" : "male",
+          extension: data.age ? [{ url: "https://diaguide.in/fhir/age-years", valueInteger: Number(data.age) }] : []
+        }
+      }];
+      const obsSpecs = [
+        ["hba1c", data.hba1c, "4548-4", "Hemoglobin A1c", "%"],
+        ["fbs", data.fbs, "1558-6", "Fasting glucose", "mg/dL"],
+        ["ppbs", data.ppbs, "1521-4", "2h Post-prandial glucose", "mg/dL"],
+        ["egfr", data.egfr, "33914-3", "eGFR CKD-EPI", "mL/min/1.73m2"],
+        ["bmi", bmiVal, "39156-5", "Body mass index", "kg/m2"]
+      ];
+      obsSpecs.forEach(([k, v, code, disp, unit], idx) => {
+        if (v !== null && v !== undefined && !Number.isNaN(Number(v))) {
+          entries.push({
+            resource: {
+              resourceType: "Observation",
+              id: `obs-${k}-${idx + 1}`,
+              status: "final",
+              code: { coding: [{ system: "http://loinc.org", code, display: disp }] },
+              subject: { reference: "Patient/pat-diaguide-1" },
+              effectiveDateTime: nowIso,
+              valueQuantity: { value: Number(v), unit }
+            }
+          });
+        }
+      });
+      (plan && plan.rxItems ? plan.rxItems : []).forEach((m, idx) => {
+        entries.push({
+          resource: {
+            resourceType: "MedicationRequest",
+            id: `medreq-${idx + 1}`,
+            status: "active",
+            intent: "order",
+            medicationCodeableConcept: { text: `${m.line} (${m.brands || ""})`.trim() },
+            dosageInstruction: [{ text: m.dose || "" }],
+            subject: { reference: "Patient/pat-diaguide-1" },
+            authoredOn: nowIso
+          }
+        });
+      });
+      return {
+        resourceType: "Bundle",
+        id: `diaguide-fhir-${Date.now()}`,
+        type: "collection",
+        timestamp: nowIso,
+        meta: { profile: ["https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentBundle"] },
+        total: entries.length,
+        entry: entries
+      };
+    }
+
+    // 3. XSS-Safe GFM Markdown + Table Renderer (mikepenz/multiplatform-markdown-renderer pattern)
+    function renderClinicalMarkdown(raw) {
+      if (!raw) return "";
+      const lines = String(raw).replace(/\r\n/g, "\n").split("\n");
+      const out = [];
+      let i = 0;
+      const inlineFmt = (s) => escapeHtml(s)
+        .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-slate-100 text-teal-900 font-mono text-[11px]">$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>')
+        .replace(/\*([^*]+)\*/g, '<em>$1</em>');
+      while (i < lines.length) {
+        const line = lines[i].trim();
+        if (!line) { i++; continue; }
+        // GFM Table detection
+        if (line.includes("|") && i + 1 < lines.length && /^\s*\|?[\s:-]+\|[\s|:-]*$/.test(lines[i + 1])) {
+          const splitRow = (r) => r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+          const headers = splitRow(line);
+          i += 2;
+          const rows = [];
+          while (i < lines.length && lines[i].includes("|") && lines[i].trim()) {
+            rows.push(splitRow(lines[i]));
+            i++;
+          }
+          out.push(`<div class="overflow-x-auto my-2 rounded-lg border border-slate-200"><table class="min-w-full text-[11px] text-left"><thead class="bg-slate-100 text-slate-800"><tr>${headers.map(h => `<th class="px-2.5 py-1.5 font-bold border-b border-slate-200">${inlineFmt(h)}</th>`).join("")}</tr></thead><tbody class="divide-y divide-slate-100">${rows.map(r => `<tr class="bg-white">${headers.map((_, ci) => `<td class="px-2.5 py-1.5 text-slate-700">${inlineFmt(r[ci] || "")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
+          continue;
+        }
+        // Headings
+        const hm = line.match(/^(#{1,3})\s+(.*)$/);
+        if (hm) {
+          out.push(`<div class="font-extrabold text-slate-900 mt-2 mb-1 text-xs">${inlineFmt(hm[2])}</div>`);
+          i++; continue;
+        }
+        // Bullet list
+        if (/^[-*•]\s+/.test(line)) {
+          const items = [];
+          while (i < lines.length && /^[-*•]\s+/.test(lines[i].trim())) {
+            items.push(lines[i].trim().replace(/^[-*•]\s+/, ""));
+            i++;
+          }
+          out.push(`<ul class="list-disc pl-4 space-y-0.5 my-1">${items.map(it => `<li>${inlineFmt(it)}</li>`).join("")}</ul>`);
+          continue;
+        }
+        // Callout quote
+        if (line.startsWith(">")) {
+          out.push(`<div class="border-l-2 border-amber-500 bg-amber-50/70 px-2.5 py-1.5 rounded-r text-[11px] text-amber-950 my-1">${inlineFmt(line.replace(/^>\s?/, ""))}</div>`);
+          i++; continue;
+        }
+        out.push(`<p class="my-1">${inlineFmt(line)}</p>`);
+        i++;
+      }
+      return out.join("");
+    }
+
+    // 4. Indian Medicine Price & Salt Catalog (junioralive/Indian-Medicine-Dataset schema)
+    const INDIAN_MED_PRICE_CATALOG = [
+      { name: "Glycomet 500 SR", price_inr: 36, manufacturer_name: "USV", pack_size_label: "20 tabs", short_composition1: "Metformin 500mg", jan_aushadhi_inr: 14 },
+      { name: "Glycomet-GP 1", price_inr: 135, manufacturer_name: "USV", pack_size_label: "15 tabs", short_composition1: "Glimepiride 1mg + Metformin 500mg", jan_aushadhi_inr: 26 },
+      { name: "Udapa 10mg", price_inr: 145, manufacturer_name: "USV", pack_size_label: "10 tabs", short_composition1: "Dapagliflozin 10mg", jan_aushadhi_inr: 38 },
+      { name: "Forxiga 10mg", price_inr: 420, manufacturer_name: "AstraZeneca", pack_size_label: "14 tabs", short_composition1: "Dapagliflozin 10mg", jan_aushadhi_inr: 38 },
+      { name: "Empaone 10mg", price_inr: 165, manufacturer_name: "Mankind", pack_size_label: "10 tabs", short_composition1: "Empagliflozin 10mg", jan_aushadhi_inr: 65 },
+      { name: "Istamet 50/500", price_inr: 195, manufacturer_name: "Sun Pharma", pack_size_label: "15 tabs", short_composition1: "Sitagliptin 50mg + Metformin 500mg", jan_aushadhi_inr: 52 },
+      { name: "Linaone 5mg", price_inr: 95, manufacturer_name: "Mankind", pack_size_label: "10 tabs", short_composition1: "Linagliptin 5mg", jan_aushadhi_inr: 48 },
+      { name: "Ziten 20mg", price_inr: 160, manufacturer_name: "Glenmark", pack_size_label: "10 tabs", short_composition1: "Teneligliptin 20mg", jan_aushadhi_inr: 24 },
+      { name: "Glizid-M", price_inr: 158, manufacturer_name: "Panacea", pack_size_label: "15 tabs", short_composition1: "Gliclazide 80mg + Metformin 500mg", jan_aushadhi_inr: 30 },
+      { name: "Vogliboz 0.2", price_inr: 98, manufacturer_name: "Sun Pharma", pack_size_label: "10 tabs", short_composition1: "Voglibose 0.2mg", jan_aushadhi_inr: 18 },
+      { name: "Pioglar 15mg", price_inr: 62, manufacturer_name: "Sun Pharma", pack_size_label: "15 tabs", short_composition1: "Pioglitazone 15mg", jan_aushadhi_inr: 16 },
+      { name: "Basalog 100 IU/ml", price_inr: 385, manufacturer_name: "Biocon", pack_size_label: "3ml cart", short_composition1: "Insulin Glargine 100IU", jan_aushadhi_inr: 320 },
+      { name: "Telma 40", price_inr: 235, manufacturer_name: "Glenmark", pack_size_label: "15 tabs", short_composition1: "Telmisartan 40mg", jan_aushadhi_inr: 18 },
+      { name: "Rosuvas 10", price_inr: 245, manufacturer_name: "Sun Pharma", pack_size_label: "15 tabs", short_composition1: "Rosuvastatin 10mg", jan_aushadhi_inr: 22 },
+      { name: "Atorva 20", price_inr: 225, manufacturer_name: "Zydus", pack_size_label: "15 tabs", short_composition1: "Atorvastatin 20mg", jan_aushadhi_inr: 19 }
+    ];
+
+    function searchIndianMedPrice(query) {
+      const q = String(query || "").trim().toLowerCase();
+      if (!q) return INDIAN_MED_PRICE_CATALOG.slice(0, 6);
+      return INDIAN_MED_PRICE_CATALOG.filter(m =>
+        `${m.name} ${m.short_composition1} ${m.manufacturer_name}`.toLowerCase().includes(q)
+      ).slice(0, 8);
+    }
+
+    // 5. KMP-App-Updater + AutoUpdateSdk State Machine (Idle->Checking->UpdateAvailable->Updating->UpToDate)
+    
+    // 6. Faltenreich/Diaguard-inspired SMBG Diary, ADAG eA1c/GMI, Correction/Meal Bolus & CSV Export
+    function computeDiaguardDiaryStats(readings) {
+      const vals = (readings || []).map(Number).filter(x => !Number.isNaN(x) && x >= 20 && x <= 700);
+      if (!vals.length) return { count: 0, avgBg: null, estA1c: null, gmi: null, tirPct: null, hypoCount: 0 };
+      const avgBg = vals.reduce((a, b) => a + b, 0) / vals.length;
+      const estA1c = (avgBg + 46.7) / 28.7;
+      const gmi = 3.31 + 0.02392 * avgBg;
+      const inRange = vals.filter(x => x >= 70 && x <= 180).length;
+      const hypoCount = vals.filter(x => x < 70).length;
+      return {
+        count: vals.length,
+        avgBg: Number(avgBg.toFixed(1)),
+        estA1c: Number(estA1c.toFixed(2)),
+        gmi: Number(gmi.toFixed(2)),
+        tirPct: Number(((inRange / vals.length) * 100).toFixed(1)),
+        hypoCount
+      };
+    }
+
+    function exportDiaguardCsv(data, plan, res) {
+      const now = new Date().toISOString();
+      const rows = [
+        ["Timestamp", "Category", "Value", "Unit", "Tags", "Notes"],
+        [now, "BloodSugar_FBS", data.fbs ?? "", "mg/dL", "Fasting", "DiaGuide India"],
+        [now, "BloodSugar_PPBS", data.ppbs ?? "", "mg/dL", "PostPrandial", "DiaGuide India"],
+        [now, "HbA1c", data.hba1c ?? "", "%", "Lab", "DiaGuide India"],
+        [now, "eGFR", data.egfr ?? "", "mL/min/1.73m2", "Renal", "DiaGuide India"],
+        [now, "Prescription", plan ? plan.shortTitle : "", "", "Rx", (plan && plan.rxItems ? plan.rxItems.map(x => `${x.line} ${x.dose}`).join("; ") : "")]
+      ];
+      return rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+    }
+
+    const AppUpdateMachine = {
+      state: "Idle",
+      latest: null,
+      async check(apiBase) {
+        this.state = "Checking";
+        try {
+          const base = String(apiBase || "https://diaguide-india-backend.onrender.com").replace(/\/+$/, "");
+          const r = await fetch(`${base}/api/v1/app/update.json`, { method: "GET" });
+          if (!r.ok) { this.state = "Error"; return this.state; }
+          const j = await r.json();
+          this.latest = j;
+          if (j.latestVersion && j.latestVersion !== DIAGUIDE_APP_VERSION) {
+            this.state = "UpdateAvailable";
+          } else {
+            this.state = "UpToDate";
+          }
+          return this.state;
+        } catch (e) {
+          this.state = "Error";
+          return this.state;
+        }
+      }
+    };
+
     function buildDoctorPrescriptions(res, data, selectedMeds) {
       const fl = data.flags || {};
       const co = data.coDrugs || {};
@@ -4693,11 +4959,27 @@
                   <div class="flex flex-wrap gap-2">
                     <button type="button" data-copy-rx="${p.id}" class="btn-press px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold">℞ কপি করুন (WhatsApp / EMR)</button>
                     <button type="button" onclick="window.print()" class="btn-press px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-semibold">প্রিন্ট / PDF Rx</button>
+                    <button type="button" data-fhir-rx="${p.id}" class="btn-press px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-semibold">FHIR R4 (ABDM)</button>
+                    <button type="button" data-diaguard-csv="${p.id}" class="btn-press px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold">Diaguard CSV</button>
                   </div>
                   <span class="text-[10px] text-slate-500">চিকিৎসকের যাচাই সাপেক্ষে চূড়ান্ত প্রেসক্রিপশন</span>
                 </div>
               </div>
             `).join("")}
+            ${(() => {
+              const jlHits = runJsonLogicSafetyAudit(data, res);
+              const jlHtml = jlHits.length
+                ? `<div class="mt-2 pt-2 border-t border-slate-100 flex flex-wrap gap-1.5 items-center"><span class="text-[10px] font-bold text-slate-600">JsonLogic সেফটি চেক:</span>${jlHits.map(h => `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md ${h.severity === "CONTRAINDICATED" ? "bg-rose-50 text-rose-800 border border-rose-200" : (h.severity === "MANDATORY" ? "bg-indigo-50 text-indigo-800 border border-indigo-200" : "bg-amber-50 text-amber-900 border border-amber-200")}">${escapeHtml(h.id)}: ${escapeHtml(h.title_bn)}</span>`).join("")}</div>`
+                : `<div class="mt-2 pt-2 border-t border-slate-100 text-[10px] text-emerald-700 font-semibold">✓ JsonLogic ক্লিনিক্যাল সেফটি চেক পাস (৭/৭ নিয়ম যাচাইকৃত)</div>`;
+              return jlHtml + `
+                <details class="mt-2 pt-2 border-t border-slate-100 no-print">
+                  <summary class="cursor-pointer text-[11px] font-bold text-teal-800 select-none">💊 ভারতীয় ব্র্যান্ড ও জনঔষধি দাম খুঁজুন (Indian-Medicine-Dataset স্কিমা)</summary>
+                  <div class="mt-2 space-y-2">
+                    <input id="indian-med-price-search" type="text" placeholder="ব্র্যান্ড বা সল্ট লিখুন (যেমন: Dapagliflozin, Metformin, Telma)..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-1 focus:ring-teal-500">
+                    <div id="indian-med-price-results" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]"></div>
+                  </div>
+                </details>`;
+            })()}
           </div>`;
         })()}
 
@@ -5235,6 +5517,49 @@
             });
           });
         });
+        rxPad.querySelectorAll("[data-fhir-rx]").forEach(fbtn => {
+          fbtn.addEventListener("click", async () => {
+            const pid = fbtn.getAttribute("data-fhir-rx");
+            const plan = rxPlansForCopy.find(x => x.id === pid);
+            if (!plan) return;
+            const bundle = buildFhirR4Bundle(data, plan, res);
+            const payload = JSON.stringify(bundle, null, 2);
+            try {
+              if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(payload);
+              const orig = fbtn.textContent;
+              fbtn.textContent = "✓ FHIR R4 কপি হয়েছে";
+              setTimeout(() => { fbtn.textContent = orig; }, 2000);
+            } catch (e) {}
+          });
+        });
+        const medSearchInput = rxPad.querySelector("#indian-med-price-search");
+        const medSearchOut = rxPad.querySelector("#indian-med-price-results");
+        if (medSearchInput && medSearchOut) {
+          const renderMedHits = (q) => {
+            const hits = searchIndianMedPrice(q);
+            medSearchOut.innerHTML = hits.length
+              ? hits.map(m => `<div class="rounded-lg border border-slate-200 bg-slate-50/70 p-2"><div class="font-bold text-slate-900">${escapeHtml(m.name)} <span class="text-teal-700">₹${m.price_inr}</span></div><div class="text-[10px] text-slate-600">${escapeHtml(m.short_composition1)} · ${escapeHtml(m.pack_size_label)} (${escapeHtml(m.manufacturer_name)})</div>${m.jan_aushadhi_inr ? `<div class="text-[10px] font-semibold text-emerald-700">জনঔষধি জেনেরিক: ~₹${m.jan_aushadhi_inr}</div>` : ""}</div>`).join("")
+              : `<div class="text-slate-500 text-[11px]">কোনো ব্র্যান্ড মেলেনি।</div>`;
+          };
+          renderMedHits("");
+          medSearchInput.addEventListener("input", () => renderMedHits(medSearchInput.value));
+        }
+        rxPad.querySelectorAll("[data-diaguard-csv]").forEach(dbtn => {
+          dbtn.addEventListener("click", () => {
+            const pid = dbtn.getAttribute("data-diaguard-csv");
+            const plan = rxPlansForCopy.find(x => x.id === pid);
+            const csv = exportDiaguardCsv(data, plan, res);
+            const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `diaguide_diaguard_log_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          });
+        });
         rxPad.querySelectorAll("[data-copy-rx]").forEach(cbtn => {
           cbtn.addEventListener("click", async () => {
             const pid = cbtn.getAttribute("data-copy-rx");
@@ -5423,14 +5748,14 @@
               const altCard = (md.alternative_recommendation && String(md.alternative_recommendation).trim())
                 ? `<div class="rounded-lg border border-slate-200 bg-slate-50/70 p-2.5 space-y-1">
                     <div class="text-[11px] font-bold text-slate-700">২য় বিকল্প পরামর্শ (Alternative / সাশ্রয়ী বিকল্প)</div>
-                    <div class="text-xs text-slate-800 leading-relaxed">${escapeHtml(md.alternative_recommendation).replace(/\n/g, "<br>")}</div>
+                    <div class="text-xs text-slate-800 leading-relaxed">${renderClinicalMarkdown(md.alternative_recommendation)}</div>
                   </div>`
                 : "";
               const conflictHtml = (md.conflicts_resolved && String(md.conflicts_resolved).trim())
                 ? `<div class="rounded-lg border border-slate-200 bg-white p-2 text-[11px] text-slate-600"><span class="font-semibold text-slate-700">বোর্ড সমন্বয়:</span> ${escapeHtml(md.conflicts_resolved)}</div>`
                 : "";
               const redFlagsHtml = (md.follow_up_and_red_flags && String(md.follow_up_and_red_flags).trim())
-                ? `<div class="rounded-lg border border-amber-200 bg-amber-50/60 p-2.5 text-[11px] text-amber-950 leading-relaxed"><span class="font-bold">ফলো-আপ ও সতর্কতা:</span> ${escapeHtml(md.follow_up_and_red_flags).replace(/\n/g, "<br>")}</div>`
+                ? `<div class="rounded-lg border border-amber-200 bg-amber-50/60 p-2.5 text-[11px] text-amber-950 leading-relaxed"><span class="font-bold">ফলো-আপ ও সতর্কতা:</span> ${renderClinicalMarkdown(md.follow_up_and_red_flags)}</div>`
                 : "";
               const detailsHtml = (json.model_opinions && json.model_opinions.length)
                 ? `<details class="rounded-lg border border-slate-200 bg-slate-50/40 p-2">
@@ -6187,132 +6512,6 @@
       renderSelectedMeds();
       renderEvaluation();
     });
-  </script>
-
-  <!-- Diabetes & Dermatology Medicines (v18) 2-Way Sync Modal -->
-  <div id="diabDermaMedsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 no-print" role="dialog" aria-modal="true" aria-label="Diabetes and Dermatology Medicines">
-    <div class="bg-white w-full sm:max-w-6xl h-[94dvh] sm:h-[90vh] rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-slate-200">
-      <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 bg-teal-800 text-white shrink-0">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="text-base">💊</span>
-          <div class="min-w-0">
-            <div class="text-xs sm:text-sm font-bold truncate">Diabetes &amp; Dermatology Medicines (v18)</div>
-            <div id="diabDermaSyncStatus" class="text-[10px] text-teal-100 truncate">২-ওয়ে সিঙ্ক চালু • eGFR / Pregnancy অটো-সিঙ্ক</div>
-          </div>
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <a href="https://supriyomoyra28-rgb.github.io/diabetes-derma-meds/meds.html" target="_blank" rel="noopener noreferrer"
-            class="px-2.5 py-1 rounded-lg bg-teal-700 hover:bg-teal-600 text-white text-[11px] font-semibold transition">নতুন ট্যাব ↗</a>
-          <button id="btn-close-diabderma-meds" type="button"
-            class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">✕ বন্ধ করুন</button>
-        </div>
-      </div>
-      <iframe id="diabDermaMedsFrame" title="Diabetes and Dermatology Medicines Directory" class="w-full flex-1 border-0 bg-slate-50" allow="clipboard-write"></iframe>
-    </div>
-  </div>
-
-  <script>
-    (function initDiabDermaTwoWayBridge() {
-      const MEDS_ORIGIN = 'https://supriyomoyra28-rgb.github.io';
-      const MEDS_URL = MEDS_ORIGIN + '/diabetes-derma-meds/meds.html?embed=1';
-      const modal = document.getElementById('diabDermaMedsModal');
-      const frame = document.getElementById('diabDermaMedsFrame');
-      const statusEl = document.getElementById('diabDermaSyncStatus');
-      const openBtns = [
-        document.getElementById('btn-open-diabderma-meds'),
-        document.getElementById('btn-open-diabderma-meds-desktop')
-      ].filter(Boolean);
-      const closeBtn = document.getElementById('btn-close-diabderma-meds');
-
-      function readDiaGuideClinicalContext() {
-        const egfrText = document.getElementById('live-egfr-val')?.textContent || '';
-        const egfrMatch = egfrText.match(/(\d+(\.\d+)?)/);
-        const egfr = egfrMatch ? parseFloat(egfrMatch[1]) : null;
-        return {
-          egfr: Number.isFinite(egfr) ? egfr : undefined,
-          preg: Boolean(document.getElementById('flag-preg')?.checked),
-          hf: Boolean(document.getElementById('flag-hf')?.checked),
-          sickDay: Boolean(document.getElementById('flag-sickday')?.checked)
-        };
-      }
-
-      function pushContextToMeds() {
-        if (!frame || !frame.contentWindow) return;
-        const ctx = readDiaGuideClinicalContext();
-        try {
-          frame.contentWindow.postMessage({ type: 'DIAGUIDE_SET_CLINICAL_CONTEXT', context: ctx }, MEDS_ORIGIN);
-          if (statusEl) {
-            const tags = [];
-            if (typeof ctx.egfr === 'number') tags.push('eGFR ' + Math.round(ctx.egfr));
-            if (ctx.preg) tags.push('Pregnancy');
-            if (ctx.hf) tags.push('HF');
-            if (ctx.sickDay) tags.push('Sick Day');
-            statusEl.textContent = tags.length
-              ? '২-ওয়ে সিঙ্ক সক্রিয়: ' + tags.join(' • ')
-              : '২-ওয়ে সিঙ্ক সক্রিয় • Send Rx চাপলে ডায়াগাইডে অটো-যোগ হবে';
-          }
-        } catch (_e) { /* iframe not ready */ }
-      }
-
-      function openMedsModal() {
-        if (!modal || !frame) return;
-        if (!frame.getAttribute('src')) {
-          frame.setAttribute('src', MEDS_URL);
-        } else {
-          pushContextToMeds();
-        }
-        modal.classList.remove('hidden');
-      }
-
-      function closeMedsModal() {
-        if (modal) modal.classList.add('hidden');
-      }
-
-      openBtns.forEach(b => b.addEventListener('click', openMedsModal));
-      if (closeBtn) closeBtn.addEventListener('click', closeMedsModal);
-      if (modal) {
-        modal.addEventListener('click', (e) => { if (e.target === modal) closeMedsModal(); });
-      }
-      if (frame) {
-        frame.addEventListener('load', () => setTimeout(pushContextToMeds, 250));
-      }
-
-      window.addEventListener('message', (event) => {
-        if (event.origin !== MEDS_ORIGIN) return;
-        const data = event.data;
-        if (!data || typeof data !== 'object') return;
-        if (data.type === 'CARDIOMET_READY') {
-          pushContextToMeds();
-        } else if (data.type === 'DIAGUIDE_EXPORT_RX' && Array.isArray(data.payload)) {
-          let addedCount = 0;
-          const freqMap = { OD: 1, BD: 2, TDS: 3 };
-          data.payload.forEach(item => {
-            const brandName = String(item?.brand || '').trim();
-            if (!brandName) return;
-            const freq = freqMap[String(item?.frequency || 'OD').toUpperCase()] || 1;
-            if (typeof selectedMeds !== 'undefined' && Array.isArray(selectedMeds)) {
-              const existing = selectedMeds.find(m => m.brand === brandName);
-              if (existing) {
-                existing.freq = freq;
-              } else {
-                selectedMeds.push({
-                  id: 'med-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-                  brand: brandName,
-                  freq
-                });
-              }
-              addedCount++;
-            }
-          });
-          if (typeof renderSelectedMeds === 'function') renderSelectedMeds();
-          if (typeof renderEvaluation === 'function') renderEvaluation();
-          closeMedsModal();
-          if (addedCount > 0 && typeof showToast === 'function') {
-            showToast(`✅ ${addedCount}টি ওষুধ Diabetes & Dermatology DB থেকে ডায়াগাইড Rx-এ যোগ হয়েছে`);
-          }
-        }
-      });
-    })();
   </script>
 </body>
 </html>
