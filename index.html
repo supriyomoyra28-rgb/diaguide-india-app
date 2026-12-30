@@ -142,7 +142,7 @@
           <div class="min-w-0">
             <h1 class="text-[15px] sm:text-base font-bold tracking-tight text-slate-900 leading-tight whitespace-nowrap">
               ডায়াগাইড ইন্ডিয়া
-              <span id="header-mode-badge" class="inline-block ml-1 text-[11px] sm:text-xs font-semibold text-teal-700 bg-teal-50 border border-teal-200/80 px-1.5 py-0.5 rounded-md align-middle">(ওরাল থেরাপি)</span>
+              <span id="header-mode-badge" class="inline-block ml-1 text-[11px] sm:text-xs font-semibold text-teal-700 bg-teal-50 border border-teal-200/80 px-1.5 py-0.5 rounded-md align-middle">(ওরাল থেরাপি)</span><span id="app-version-pill" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-teal-700 text-white tracking-tight">v8.6.1</span>
             </h1>
             <p class="text-[11px] text-slate-500 truncate hidden md:block">RSSDI 2026 · ADA 2026/27 · KDIGO 2026 · ICMR · NICE NG28 · KD Tripathi</p>
           </div>
@@ -3348,7 +3348,7 @@
     // 4. pavi2410/kmp-app-updater + azzadpandit1122/AutoUpdateSdk -> Update State Machine
     // 5. junioralive/Indian-Medicine-Dataset -> Indian Price/Salt/Jan Aushadhi Index
     // =========================================================================
-    const DIAGUIDE_APP_VERSION = "8.6.0";
+    const DIAGUIDE_APP_VERSION = "8.6.1";
     const CLINICAL_JSONLOGIC_RULES = [
       { id: "JL-MET-EGFR30", severity: "CONTRAINDICATED", drug_class: "Metformin", title_bn: "eGFR <30 — Metformin নিষিদ্ধ (Lactic Acidosis)", rule: { and: [{ "!=": [{ var: "egfr" }, null] }, { "<": [{ var: "egfr" }, 30] }] } },
       { id: "JL-SGLT2-EGFR20", severity: "CONTRAINDICATED", drug_class: "SGLT2i", title_bn: "eGFR <20 — নতুন SGLT2i শুরু নিষিদ্ধ (KDIGO)", rule: { and: [{ "!=": [{ var: "egfr" }, null] }, { "<": [{ var: "egfr" }, 20] }] } },
@@ -5819,7 +5819,7 @@
           }
 
           const evalCtrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-          const evalTimer = evalCtrl ? setTimeout(() => evalCtrl.abort(), 95000) : null;
+          const evalTimer = evalCtrl ? setTimeout(() => evalCtrl.abort(), 150000) : null;
           try {
             const payload = buildHybridApiPayload(data, res, selectedProvider);
             let usedStream = false;
@@ -5904,7 +5904,7 @@
             }
           } catch (err) {
             const isTimeout = err && err.name === "AbortError";
-            const errMsg = isTimeout ? "৯৫ সেকেন্ডে সার্ভারের উত্তর আসেনি (Render কোল্ড-স্টার্ট বা নেটওয়ার্ক ধীরগতি — অনুগ্রহ করে আরেকবার চেষ্টা করুন)" : String(err && err.message ? err.message : err);
+            const errMsg = isTimeout ? "১৫০ সেকেন্ডে সার্ভারের উত্তর আসেনি (Render কোল্ড-স্টার্ট বা নেটওয়ার্ক ধীরগতি — অনুগ্রহ করে আরেকবার চেষ্টা করুন)" : String(err && err.message ? err.message : err);
             ragOutput.innerHTML = `<span class="text-rose-700 font-medium">ব্যাকএন্ড সংযোগ ব্যর্থ হয়েছে (${escapeHtml(errMsg)})।</span><div class="text-[11px] text-slate-500 mt-1">আপনার <code>diaguide_api.py</code> সার্ভার চালু আছে কি না এবং CORS/HTTPS ঠিক আছে কি না যাচাই করুন। মূল অফলাইন ক্লিনিক্যাল ডিসিশন ইঞ্জিন স্বাভাবিকভাবেই কাজ করছে।</div>`;
           } finally {
             clearInterval(timerInterval);
