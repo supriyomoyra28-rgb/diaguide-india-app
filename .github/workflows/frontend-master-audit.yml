@@ -1,0 +1,70 @@
+name: DiaGuide Frontend Master Audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend-audit:
+    name: Secret Scan, ESLint & PWA Clinical Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Gitleaks Secret Scan (gitleaks/gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Verify PWA Files, Manifest & Zero (1) Duplicates
+        run: |
+          node - << 'EOF'
+          const fs = require("fs");
+          const files = fs.readdirSync(".");
+          const dupes = files.filter(f => /\(\d+\)/.test(f));
+          if (dupes.length) throw new Error("Android duplicate files found: " + dupes.join(", "));
+          for (const req of ["index.html", "sw.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"]) {
+            if (!fs.existsSync(req)) throw new Error("Missing required PWA file: " + req);
+          }
+          const manifest = JSON.parse(fs.readFileSync("manifest.webmanifest", "utf8"));
+          if (!manifest.name || !Array.isArray(manifest.icons) || manifest.icons.length < 2) {
+            throw new Error("Invalid manifest.webmanifest");
+          }
+          console.log("PASS: PWA structure, manifest & zero (1) duplicates verified.");
+          EOF
+
+      - name: ESLint Static Audit on index.html & sw.js (eslint/eslint)
+        run: |
+          npx --yes eslint@8 --version
+          node - << 'EOF'
+          const fs = require("fs");
+          const html = fs.readFileSync("index.html", "utf8");
+          const scripts = [...html.matchAll(/<script(?![^>]*src=)[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
+          const mainJs = scripts.reduce((a, b) => (b.length > a.length ? b : a), "");
+          new Function(mainJs);
+          fs.writeFileSync("/tmp/diaguide_main.js", mainJs, "utf8");
+          console.log("PASS: JS syntax valid (" + mainJs.length + " chars).");
+          EOF
+          npx --yes eslint@8 --no-eslintrc --env browser,es2022 \
+            --rule "no-eval:error" \
+            --rule "no-implied-eval:error" \
+            --rule "no-debugger:error" \
+            --rule "no-dupe-keys:error" \
+            --rule "no-duplicate-case:error" \
+            --rule "no-unreachable:error" \
+            --rule "valid-typeof:error" \
+            /tmp/diaguide_main.js sw.js
